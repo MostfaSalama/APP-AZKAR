@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>مولّد أيقونات التطبيق</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; padding: 40px; background: #1a1a2e; color: #fff; }
+    h1 { color: #E8B96A; margin-bottom: 10px; }
+    p { color: #a99dc8; margin-bottom: 30px; }
+    .preview { margin: 20px auto; }
+    canvas { border-radius: 24px; margin: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+    button { background: linear-gradient(135deg, #E8B96A, #D4A55A); color: #1A2332; border: none; padding: 14px 32px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; margin: 8px; }
+    button:hover { transform: scale(1.05); }
+    .sizes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>مولّد أيقونات التطبيق</h1>
+  <p>اضغط الزر أدناه لتوليد جميع أحجام الأيقونة所需</p>
+
+  <div class="preview" id="preview"></div>
+  <button onclick="downloadAll()">تحميل جميع الأيقونات (ZIP)</button>
+  <button onclick="downloadSingle()">تحميل أيقونة 512px</button>
+
+  <div class="sizes" id="sizes"></div>
+
+  <script>
+    const SIZES = [
+      { name: 'mdpi', px: 48 },
+      { name: 'hdpi', px: 72 },
+      { name: 'xhdpi', px: 96 },
+      { name: 'xxhdpi', px: 144 },
+      { name: 'xxxhdpi', px: 192 },
+      { name: 'play-store', px: 512 },
+      { name: 'foreground', px: 432 },
+    ];
+
+    function drawIcon(canvas, size) {
+      const ctx = canvas.getContext('2d');
+      const s = size;
+      canvas.width = s;
+      canvas.height = s;
+
+      // Background
+      const bgGrad = ctx.createLinearGradient(0, 0, s, s);
+      bgGrad.addColorStop(0, '#1A2332');
+      bgGrad.addColorStop(0.5, '#1E2A3A');
+      bgGrad.addColorStop(1, '#162030');
+
+      const r = s * 0.21;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, s, s, r);
+      ctx.fillStyle = bgGrad;
+      ctx.fill();
+
+      const cx = s / 2;
+      const cy = s / 2;
+      const scale = s / 512;
+
+      // Decorative ring
+      ctx.strokeStyle = 'rgba(232,185,106,0.15)';
+      ctx.lineWidth = 1.5 * scale;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 210 * scale, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Geometric pattern
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.globalAlpha = 0.06;
+      const goldGrad = ctx.createLinearGradient(-180 * scale, -180 * scale, 180 * scale, 180 * scale);
+      goldGrad.addColorStop(0, '#F5D68A');
+      goldGrad.addColorStop(1, '#D4A55A');
+      ctx.fillStyle = goldGrad;
+
+      // 8-pointed star
+      for (let rot = 0; rot < 2; rot++) {
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const angle = (i * Math.PI) / 4 - Math.PI / 2;
+          const len = i % 2 === 0 ? 180 * scale : 42 * scale;
+          const x = Math.cos(angle) * len;
+          const y = Math.sin(angle) * len;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.rotate(Math.PI / 4);
+      }
+      ctx.restore();
+
+      // Crescent moon
+      ctx.save();
+      const moonX = cx;
+      const moonY = cy - 46 * scale;
+      const moonR = 80 * scale;
+      const cutR = 60 * scale;
+
+      const moonGrad = ctx.createLinearGradient(
+        moonX - moonR, moonY - moonR,
+        moonX + moonR, moonY + moonR
+      );
+      moonGrad.addColorStop(0, '#F5D68A');
+      moonGrad.addColorStop(0.5, '#E8B96A');
+      moonGrad.addColorStop(1, '#D4A55A');
+
+      ctx.fillStyle = moonGrad;
+      ctx.shadowColor = 'rgba(232,185,106,0.4)';
+      ctx.shadowBlur = 20 * scale;
+
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(moonX + 28 * scale, moonY - 10 * scale, cutR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.restore();
+
+      // Star
+      ctx.save();
+      const starX = cx + 54 * scale;
+      const starY = cy - 96 * scale;
+      ctx.fillStyle = '#FFF3D6';
+      ctx.shadowColor = 'rgba(232,185,106,0.6)';
+      ctx.shadowBlur = 10 * scale;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const angle = (i * Math.PI) / 5 - Math.PI / 2;
+        const len = i % 2 === 0 ? 16 * scale : 6 * scale;
+        const x = starX + Math.cos(angle) * len;
+        const y = starY + Math.sin(angle) * len;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Text - أذكار
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const textGrad = ctx.createLinearGradient(
+        cx - 100 * scale, cy + 40 * scale,
+        cx + 100 * scale, cy + 120 * scale
+      );
+      textGrad.addColorStop(0, '#F5D68A');
+      textGrad.addColorStop(0.5, '#E8B96A');
+      textGrad.addColorStop(1, '#D4A55A');
+
+      ctx.fillStyle = textGrad;
+      ctx.shadowColor = 'rgba(0,0,0,0.4)';
+      ctx.shadowBlur = 8 * scale;
+      ctx.shadowOffsetY = 2 * scale;
+      ctx.font = `bold ${88 * scale}px Arial, 'Noto Sans Arabic', sans-serif`;
+      ctx.fillText('أذكار', cx, cy + 80 * scale);
+      ctx.restore();
+
+      // Subtitle
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#A99DC8';
+      ctx.globalAlpha = 0.7;
+      ctx.font = `500 ${28 * scale}px Arial, 'Noto Sans Arabic', sans-serif`;
+      ctx.fillText('الصباح والمساء', cx, cy + 125 * scale);
+      ctx.restore();
+
+      // Bottom line
+      ctx.save();
+      ctx.strokeStyle = 'rgba(232,185,106,0.3)';
+      ctx.lineWidth = 1.5 * scale;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - 76 * scale, cy + 155 * scale);
+      ctx.lineTo(cx + 76 * scale, cy + 155 * scale);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw preview
+    const preview = document.getElementById('preview');
+    [96, 192, 512].forEach(size => {
+      const c = document.createElement('canvas');
+      c.style.width = Math.min(size, 200) + 'px';
+      c.style.height = Math.min(size, 200) + 'px';
+      drawIcon(c, size);
+      preview.appendChild(c);
+    });
+
+    function downloadCanvas(canvas, filename) {
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function downloadSingle() {
+      const c = document.createElement('canvas');
+      drawIcon(c, 512);
+      downloadCanvas(c, 'icon-512.png');
+    }
+
+    function downloadAll() {
+      SIZES.forEach(({ name, px }) => {
+        const c = document.createElement('canvas');
+        drawIcon(c, px);
+        setTimeout(() => downloadCanvas(c, `icon-${name}-${px}.png`), 100);
+      });
+    }
+
+    // Show size info
+    const sizesDiv = document.getElementById('sizes');
+    SIZES.forEach(({ name, px }) => {
+      const d = document.createElement('div');
+      d.style.cssText = 'background:rgba(255,255,255,0.05);padding:8px 16px;border-radius:8px;font-size:13px;';
+      d.textContent = `${name}: ${px}×${px}`;
+      sizesDiv.appendChild(d);
+    });
+  </script>
+</body>
+</html>
